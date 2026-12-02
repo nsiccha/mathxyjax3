@@ -36,6 +36,27 @@ console.log(xyDiagram.outerHTML);
 
 ## API Reference
 
+### `createTex2Svg(options)`
+
+Creates an independent renderer with optional `tex` and `svg` configuration.
+Each renderer keeps its own macros and labels. Registered extensions, including
+XyJaX, remain available.
+
+```javascript
+import { createTex2Svg } from 'mathxyjax3';
+
+const render = createTex2Svg({
+  tex: { macros: { RR: '\\mathbb{R}' } },
+  svg: { fontCache: 'none' }
+});
+const { html, css } = render('\\RR', { display: false });
+```
+
+The returned function accepts the same conversion options as `tex2svgHtml`.
+It returns an SVG HTML fragment and its stylesheet separately. Consumers must
+apply the stylesheet or inline it into the fragment; this includes the styles
+that visually hide the accessible MathML alternative.
+
 ### `tex2svgHtml(input, options)`
 
 Converts TeX/LaTeX input to SVG output wrapped in HTML.

@@ -54,11 +54,49 @@ export interface Tex2SvgHtmlOptions {
   [key: string]: unknown;
 }
 
+export interface MathJaxOptions {
+  tex?: Record<string, unknown>;
+  svg?: Record<string, unknown>;
+}
+
+/** An SVG fragment and its stylesheet, kept separate for template consumers. */
+export interface SvgResult {
+  html: string;
+  css: string;
+}
+
+/**
+ * Create a renderer with its own TeX macros, labels, and SVG output state.
+ * Reuse the loaded component constructors so registered extensions, including
+ * XyJaX, are available without changing MathJax's shared startup configuration.
+ */
+export function createTex2Svg(options: MathJaxOptions = {}) {
+  const startupDocument = globalThis.MathJax.startup.document;
+  const input = new startupDocument.inputJax[0].constructor({
+    packages: [...startupDocument.inputJax[0].options.packages],
+    ...options.tex,
+  });
+  const output = new startupDocument.outputJax.constructor({
+    fontCache: 'none',
+    ...options.svg,
+  });
+  const document = new startupDocument.constructor('', startupDocument.adaptor, {
+    InputJax: input,
+    OutputJax: output,
+  });
+  return (math = '', convertOptions: Tex2SvgHtmlOptions = {}): SvgResult => {
+    const node = document.convert(math, { display: true, ...convertOptions });
+    return {
+      html: document.adaptor.outerHTML(node),
+      css: document.adaptor.textContent(output.styleSheet(document)),
+    };
+  };
+}
+
+const defaultRenderer = createTex2Svg();
+
 export function tex2svgHtml(math = '', options: Tex2SvgHtmlOptions = {}) {
-  const node = globalThis.MathJax.tex2svg(math, { display: true, ...options });
-  const adaptor = globalThis.MathJax.startup.adaptor;
-  const style = adaptor.textContent(globalThis.MathJax.svgStylesheet());
-  const html = adaptor.outerHTML(node);
+  const { html, css } = defaultRenderer(math, options);
   const id = `mjx-${Math.random().toString(16).substring(8)}`;
   return `
     <span id="${id}">
@@ -70,7 +108,7 @@ export function tex2svgHtml(math = '', options: Tex2SvgHtmlOptions = {}) {
           clip: auto !important;
           color: rgba(0,0,0,0);
         }
-        ${style}
+        ${css}
       }
       </style>
       ${html}

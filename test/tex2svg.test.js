@@ -1,6 +1,46 @@
 import { test, describe } from 'node:test';
 import assert from 'node:assert/strict';
-import { tex2svgHtml } from '../dist/index.js';
+import { createTex2Svg, tex2svgHtml } from '../dist/index.js';
+
+describe('createTex2Svg', () => {
+  test('keeps configuration and TeX definitions local to a renderer', () => {
+    const first = createTex2Svg({ tex: { macros: { RR: '\\mathbb{R}' } } });
+    const second = createTex2Svg({ tex: { macros: { RR: '\\mathbb{C}' } } });
+    assert.match(first('\\RR').html, /<mi[^>]*>R<\/mi>/);
+    assert.match(second('\\RR').html, /<mi[^>]*>C<\/mi>/);
+    first('\\def\\privateMacro{Q}');
+    assert.match(first('\\privateMacro').html, /<mi[^>]*>Q<\/mi>/);
+    assert.match(second('\\privateMacro').html, /mathcolor="red"/);
+    assert.match(first('\\RR').html, /<mi[^>]*>R<\/mi>/);
+  });
+
+  test('accepts frozen configuration and honors SVG options', () => {
+    const options = Object.freeze({
+      tex: Object.freeze({ macros: Object.freeze({ RR: '\\mathbb{R}' }) }),
+      svg: Object.freeze({ scale: 1.5 }),
+    });
+    const render = createTex2Svg(options);
+    assert.match(render('\\RR').html, /font-size: 150%/);
+    assert.doesNotMatch(render('\\RR').html, /mathcolor="red"/);
+  });
+
+  test('separates stylesheet from embeddable markup and retains accessibility', () => {
+    const { html, css } = createTex2Svg()('x', { display: false });
+    assert.doesNotMatch(html, /<mjx-container[^>]*display="block"/);
+    assert.match(html, /<mjx-assistive-mml[^>]*display="inline"/);
+    assert.match(html, /viewBox=/);
+    assert.match(html, /<mjx-assistive-mml/);
+    assert.doesNotMatch(html, /<style\b/);
+    assert.match(css, /mjx-assistive-mml/);
+  });
+
+  test('retains the registered XyJaX extension', () => {
+    const { html, css } = createTex2Svg()('\\xymatrix{ A \\ar[r] & B }');
+    assert.doesNotMatch(html, /mathcolor="red"|data-mjx-error|<merror/);
+    assert.match(html, /data-mml-node="xypic"/);
+    assert.match(css, /xypic/);
+  });
+});
 
 describe('tex2svgHtml', () => {
   test('renders simple math expression', () => {
