@@ -1,13 +1,6 @@
 {
   "name": "mathxyjax3",
   "type": "module",
-  "scripts": {
-    "build": "tsdown",
-    "clean": "rm -rf dist",
-    "pretest": "npm run build",
-    "test": "node --test test/**/*.test.js",
-    "typecheck": "tsc --noEmit"
-  },
   "devDependencies": {
     "@xmldom/xmldom": "^0.8.11",
     "mathjax": "^3.2.2",
