@@ -34,6 +34,31 @@ describe('createTex2Svg', () => {
     assert.match(css, /mjx-assistive-mml/);
   });
 
+  test('inherits the page color for diagram glyphs and arrows', () => {
+    const { html } = createTex2Svg()('\\xymatrix{ A \\ar[r]^f & B }');
+    assert.match(html, /data-mml-node="xypic"/);
+    assert.doesNotMatch(html, /mathcolor="red"|data-mjx-error|<merror/);
+    assert.doesNotMatch(html, /(?:fill|stroke)="black"/);
+    assert((html.match(/fill="currentColor"/g) || []).length >= 3);
+    assert((html.match(/stroke="currentColor"/g) || []).length >= 4);
+  });
+
+  test('preserves explicit diagram colors including black', () => {
+    const { html } = createTex2Svg()('\\xymatrix{ *[red]{A} \\ar@[blue][r]^f & *[black]{B} }');
+    assert.doesNotMatch(html, /data-mjx-error|<merror/);
+    assert.match(html, /fill="red"/);
+    assert.match(html, /stroke="blue"/);
+    assert.match(html, /fill="black"/);
+    assert.match(html, /fill="currentColor"/);
+  });
+
+  test('inherits an enclosing TeX color in diagrams', () => {
+    const { html } = createTex2Svg()('\\color{green}{\\xymatrix{ A \\ar[r]^f & B }}');
+    assert.doesNotMatch(html, /data-mjx-error|<merror|(?:fill|stroke)="black"/);
+    assert((html.match(/fill="green"/g) || []).length >= 3);
+    assert((html.match(/stroke="green"/g) || []).length >= 4);
+  });
+
   test('retains the registered XyJaX extension', () => {
     const { html, css } = createTex2Svg()('\\xymatrix{ A \\ar[r] & B }');
     assert.doesNotMatch(html, /mathcolor="red"|data-mjx-error|<merror/);

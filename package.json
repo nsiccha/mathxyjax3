@@ -4,11 +4,11 @@
   "devDependencies": {
     "@xmldom/xmldom": "^0.8.11",
     "mathjax": "^3.2.2",
-    "typescript": "^5.6.3",
     "tsdown": "^0.15.5",
+    "typescript": "^5.6.3",
     "unplugin-replace": "^0.6.1",
     "wicked-good-xpath": "^1.3.0",
-    "xyjax": "github:sonoisa/XyJax-v3"
+    "xyjax": "github:nsiccha/XyJax-v3#fcd54518c105bc03946645fe0b974a3c1fac7b92"
   },
   "version": "0.8.4",
   "description": "MathJax3 with XyJaX-v3 for server side rendering",
