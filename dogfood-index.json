@@ -1,0 +1,159 @@
+{
+  "schema": 1,
+  "line": {
+    "repo": "nsiccha/mathxyjax3",
+    "ref": "dogfood",
+    "sha": "859b7b214f9838d3a7a318a805acf75bc4845503"
+  },
+  "upstream": {
+    "repo": "tani/mathxyjax3",
+    "ref": "main",
+    "sha": "c6d45a8fc0774e2d9f8a88e74c229c6866bd27b2"
+  },
+  "prepared_at": "2026-12-05T14:28:33Z",
+  "problems": [
+    {
+      "id": "isolated-renderers",
+      "role": "fix",
+      "title": "Configurable renderers with their own TeX and SVG options",
+      "summary": "tex2svgHtml renders through MathJax's single global document, so a caller cannot pass its own TeX macros or SVG options and every caller shares one configuration. createTex2Svg(options) builds a renderer with its own TeX input and SVG output, reusing the loaded components so XyJaX stays registered, and returns markup and CSS separately. tex2svgHtml keeps its output through a default renderer.",
+      "repairs": [],
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "branch": "dogfood",
+        "commits": [
+          {
+            "sha": "48b5d8413a3b088bbe49aa068899cf5735bf59c2",
+            "title": "feat: expose isolated configurable SVG renderers",
+            "original": [
+              "48b5d8413a3b088bbe49aa068899cf5735bf59c2"
+            ]
+          }
+        ],
+        "why_together": "One source commit with README documentation and tests for configuration isolation, frozen options and XyJaX."
+      },
+      "depends_on": [],
+      "requires": [],
+      "validation": [
+        {
+          "base": "c6d45a8fc0774e2d9f8a88e74c229c6866bd27b2",
+          "tests": [
+            "test/tex2svg.test.js",
+            "tsc --noEmit",
+            "tsdown rebuild compared with the committed dist/"
+          ],
+          "result": "passed",
+          "detail": "The package's own tests (node --test test/tex2svg.test.js): 22 of 22 passed. Type check passed; rebuilding dist/ with tsdown reproduced the committed files exactly. Node 26.14.0 with npm 11.21.3, Linux. Tested dogfood commit 859b7b214f9838d3a7a318a805acf75bc4845503."
+        },
+        {
+          "base": "c6d45a8fc0774e2d9f8a88e74c229c6866bd27b2",
+          "tests": [
+            "VitePress production build and development transform of a math page, checked in Chromium"
+          ],
+          "result": "passed",
+          "detail": "A VitePress site with markdown.math (inline and display math, a configured \\RR macro, two XyJaX diagrams, literal braces, a footnote), installed from Git with vitepress 05cbdb79 and markdown-it-mathjax3 131f7d80, which pins mathxyjax3 859b7b21. Development transform and production build both checked in Chromium 158.0.8127.91, in light and dark mode: 6 SVG equations, no math errors and no style or script tags in the page, the macro expanded, 3 display equations focusable, diagram glyphs and arrows in the page colour in both themes with explicit colours kept, no browser errors. Node 26.14.0 with npm 11.21.3 on Linux. Tested dogfood commit 859b7b214f9838d3a7a318a805acf75bc4845503."
+        }
+      ]
+    },
+    {
+      "id": "xyjax-theme-colors",
+      "role": "fix",
+      "title": "XyJaX diagrams in the page colour",
+      "summary": "XyJax-v3 hardcodes black for uncoloured diagram glyphs and arrows in its SVG and CommonHTML output, so diagrams stay black on dark pages while the rest of the equation follows the theme. The bundled renderer now uses our XyJax-v3 repair, which inherits the surrounding colour and keeps explicit colours, with regression tests for the default, explicit and enclosing TeX colours.",
+      "repairs": [],
+      "upstream_refs": [
+        {
+          "url": "https://github.com/sonoisa/XyJax-v3/issues/13",
+          "relation": "reports"
+        }
+      ],
+      "draft": null,
+      "fix": {
+        "branch": "dogfood",
+        "commits": [
+          {
+            "sha": "859b7b214f9838d3a7a318a805acf75bc4845503",
+            "title": "Use XyJaX color inheritance repair in bundled renderer",
+            "original": [
+              "859b7b214f9838d3a7a318a805acf75bc4845503"
+            ]
+          }
+        ],
+        "why_together": "The XyJax-v3 dependency pin, the rebuilt bundle and its three regression tests."
+      },
+      "depends_on": [
+        "isolated-renderers"
+      ],
+      "requires": [
+        {
+          "name": "XyJax-v3 colour inheritance repair",
+          "repo": "nsiccha/XyJax-v3",
+          "sha": "fcd54518c105bc03946645fe0b974a3c1fac7b92",
+          "why": "The bundled renderer is built from this commit of branch fix/inherit-diagram-color, which fixes sonoisa/XyJax-v3 issue #13."
+        }
+      ],
+      "validation": [
+        {
+          "base": "c6d45a8fc0774e2d9f8a88e74c229c6866bd27b2",
+          "tests": [
+            "test/tex2svg.test.js",
+            "tsc --noEmit",
+            "tsdown rebuild compared with the committed dist/"
+          ],
+          "result": "passed",
+          "detail": "The package's own tests (node --test test/tex2svg.test.js): 22 of 22 passed. Type check passed; rebuilding dist/ with tsdown reproduced the committed files exactly. Node 26.14.0 with npm 11.21.3, Linux. Tested dogfood commit 859b7b214f9838d3a7a318a805acf75bc4845503."
+        },
+        {
+          "base": "c6d45a8fc0774e2d9f8a88e74c229c6866bd27b2",
+          "tests": [
+            "VitePress production build and development transform of a math page, checked in Chromium"
+          ],
+          "result": "passed",
+          "detail": "A VitePress site with markdown.math (inline and display math, a configured \\RR macro, two XyJaX diagrams, literal braces, a footnote), installed from Git with vitepress 05cbdb79 and markdown-it-mathjax3 131f7d80, which pins mathxyjax3 859b7b21. Development transform and production build both checked in Chromium 158.0.8127.91, in light and dark mode: 6 SVG equations, no math errors and no style or script tags in the page, the macro expanded, 3 display equations focusable, diagram glyphs and arrows in the page colour in both themes with explicit colours kept, no browser errors. Node 26.14.0 with npm 11.21.3 on Linux. Tested dogfood commit 859b7b214f9838d3a7a318a805acf75bc4845503."
+        }
+      ]
+    },
+    {
+      "id": "git-install",
+      "role": "shared",
+      "title": "Install from Git without development preparation",
+      "summary": "Upstream ignores dist/ and builds it before publishing to npm. The branch commits dist/ and removes the scripts that would make npm prepare a Git install, so markdown-it-mathjax3 can depend on it by Git commit.",
+      "repairs": [],
+      "upstream_refs": [],
+      "draft": null,
+      "fix": {
+        "branch": "dogfood",
+        "commits": [
+          {
+            "sha": "b54048aa9b7bd0ae4e7c42b473fc5742fb335dad",
+            "title": "build: include installable MathXyJax renderer artifacts",
+            "original": [
+              "b54048aa9b7bd0ae4e7c42b473fc5742fb335dad"
+            ]
+          },
+          {
+            "sha": "bfd777ed7c6b4a9ec69029e28c75702eab109f5b",
+            "title": "build: make release branch install without development preparation",
+            "original": [
+              "bfd777ed7c6b4a9ec69029e28c75702eab109f5b"
+            ]
+          }
+        ],
+        "why_together": "Packaging only: the built files and install metadata of release 0.8.4. release/isolated-tex-renderer (bfd777ed) is an ancestor of dogfood."
+      },
+      "depends_on": [],
+      "requires": [],
+      "validation": [
+        {
+          "base": "c6d45a8fc0774e2d9f8a88e74c229c6866bd27b2",
+          "tests": [
+            "VitePress production build and development transform of a math page, checked in Chromium"
+          ],
+          "result": "passed",
+          "detail": "A VitePress site with markdown.math (inline and display math, a configured \\RR macro, two XyJaX diagrams, literal braces, a footnote), installed from Git with vitepress 05cbdb79 and markdown-it-mathjax3 131f7d80, which pins mathxyjax3 859b7b21. Development transform and production build both checked in Chromium 158.0.8127.91, in light and dark mode: 6 SVG equations, no math errors and no style or script tags in the page, the macro expanded, 3 display equations focusable, diagram glyphs and arrows in the page colour in both themes with explicit colours kept, no browser errors. Node 26.14.0 with npm 11.21.3 on Linux. Tested dogfood commit 859b7b214f9838d3a7a318a805acf75bc4845503."
+        }
+      ]
+    }
+  ]
+}
